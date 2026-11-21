@@ -38,8 +38,20 @@ export function proxy(req: NextRequest) {
     .filter(Boolean)
     .join(",");
 
+  // On Vercel, clicking a link from another site (e.g. Vercel dashboard, GitHub,
+  // chat) sends Sec-Fetch-Site: cross-site with Sec-Fetch-Mode: navigate on the
+  // initial top-level GET document request. Allow top-level page navigations on
+  // Vercel (never /api routes or state-changing methods) while keeping full Host
+  // validation and strict same-origin CSRF protection for all API calls.
+  const isVercelTopLevelNav =
+    process.env.VERCEL === "1" &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    !req.nextUrl.pathname.startsWith("/api/") &&
+    req.headers.get("sec-fetch-mode") === "navigate" &&
+    req.headers.get("sec-fetch-dest") === "document";
+
   const decision = checkRequest({
-    secFetchSite: req.headers.get("sec-fetch-site"),
+    secFetchSite: isVercelTopLevelNav ? "none" : req.headers.get("sec-fetch-site"),
     origin: req.headers.get("origin"),
     host: req.headers.get("host"),
     allowedHosts: parseAllowedHosts(combinedAllowedHosts),
