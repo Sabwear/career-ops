@@ -21,11 +21,28 @@ import {
 // from a chrome-extension:// origin, which Fetch Metadata always reports as
 // "cross-site", so every one of its requests is refused otherwise.
 export function proxy(req: NextRequest) {
+  const vercelHosts =
+    process.env.VERCEL === "1"
+      ? [
+          process.env.VERCEL_URL,
+          process.env.VERCEL_BRANCH_URL,
+          process.env.VERCEL_PROJECT_PRODUCTION_URL,
+        ]
+          .filter(Boolean)
+          .join(",")
+      : "";
+  const combinedAllowedHosts = [
+    process.env.CAREER_OPS_WEB_ALLOWED_HOSTS,
+    vercelHosts,
+  ]
+    .filter(Boolean)
+    .join(",");
+
   const decision = checkRequest({
     secFetchSite: req.headers.get("sec-fetch-site"),
     origin: req.headers.get("origin"),
     host: req.headers.get("host"),
-    allowedHosts: parseAllowedHosts(process.env.CAREER_OPS_WEB_ALLOWED_HOSTS),
+    allowedHosts: parseAllowedHosts(combinedAllowedHosts),
     allowedOrigins: parseAllowedOrigins(process.env.CAREER_OPS_ALLOWED_ORIGINS),
   });
   if (!decision.ok) {
