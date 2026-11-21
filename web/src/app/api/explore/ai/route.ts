@@ -31,7 +31,7 @@ const CODEX_OUTPUT_FLAG = "--output-last-message";
 // cannot persist; the only writes happen when the user later ADDs a candidate.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 600;
+export const maxDuration = 300;
 
 const OUTPUT_CONTRACT = `
 

@@ -38,7 +38,7 @@ import { parseEvaluationOptions, selectedEvaluationInstructions } from "@/lib/ev
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 800; // a real oferta evaluation / pdf-mode CV tailoring + render is heavy and multi-step
+export const maxDuration = 300; // capped at 300s for Vercel Hobby plan compatibility
 
 export async function POST(req: Request) {
   const body = await readJsonObject<{ kind?: string; input?: string; cliId?: string; brief?: unknown; evaluationSections?: unknown; ats?: unknown }>(req);
