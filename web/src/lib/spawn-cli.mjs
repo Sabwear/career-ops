@@ -3,6 +3,7 @@ import { fenceArgs } from "./cli-fencing.mjs";
 import { assertPiVersionSupported } from "./cli-fencing-probe.mjs";
 import { prepareCliLaunch } from "./cli-launch.mjs";
 import { withSpendTierModel } from "./spend-tier-model.mjs";
+import { spawnOpenRouterCli } from "./openrouter-cli.mjs";
 
 // Plain .mjs (same pattern as tracker-table.mjs/clean-chips.mjs) so
 // tests/lib/spawn-cli.test.mjs can import it directly under Node. Import it with the
@@ -60,6 +61,11 @@ export function spawnHeadlessCli(binPath, args, options, fencing) {
     throw new Error(
       `spawnHeadlessCli: refusing to spawn ${binPath} without {cliId, capabilities}. ` +
         "Declare what the worker needs (worker-capabilities.mjs) so its permissions can be applied.",
+    );
+  }
+  if (fencing.cliId === "openrouter") {
+    return /** @type {import("node:child_process").ChildProcessWithoutNullStreams} */ (
+      /** @type {unknown} */ (spawnOpenRouterCli(args, options))
     );
   }
   if (fencing.cliId === "pi") assertPiVersionSupported(binPath);

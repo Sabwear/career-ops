@@ -75,6 +75,7 @@ export const KNOWN: CliSpec[] = [
   { id: "grok", name: "Grok Build CLI", bin: "grok", run: "grok -p", url: "https://docs.x.ai/build/overview", args: (p) => ["-p", p], streamArgs: (p) => ["-p", p, "--output-format", "streaming-json"], parseEvent: parseGrokEvent },
   { id: "hermes", name: "Hermes Agent", bin: "hermes", run: "hermes chat", url: "https://github.com/NousResearch/hermes-agent", args: (p) => ["chat", "-q", p, "--oneshot", "-Q", "--no-restore-cwd"] },
   { id: "omp", name: "Oh My Pi", bin: "omp", run: "omp -p", url: "https://github.com/can1357/oh-my-pi", args: (p) => ["-p", p] },
+  { id: "openrouter", name: "OpenRouter API", bin: "openrouter", run: "OpenRouter API (OPENROUTER_API_KEY)", url: "https://openrouter.ai/keys", args: (p) => [p] },
 ];
 
 function searchDirs(): string[] {
@@ -138,10 +139,14 @@ export function findBin(bin: string, dirs = searchDirs()): string | null {
   return null;
 }
 
+function isOpenRouterConfigured(): boolean {
+  return Boolean(process.env.OPENROUTER_API_KEY?.trim());
+}
+
 export function detectClis() {
   const dirs = searchDirs();
   return KNOWN.map((c) => {
-    const found = findBin(c.bin, dirs);
+    const found = c.id === "openrouter" ? (isOpenRouterConfigured() ? "api:openrouter" : null) : findBin(c.bin, dirs);
     return { id: c.id, name: c.name, run: c.run, url: c.url, installed: !!found, path: found };
   });
 }
@@ -149,7 +154,7 @@ export function detectClis() {
 export function resolveCli(id: string): { spec: CliSpec; binPath: string } | null {
   const spec = KNOWN.find((c) => c.id === id);
   if (!spec) return null;
-  const binPath = findBin(spec.bin);
+  const binPath = spec.id === "openrouter" ? (isOpenRouterConfigured() ? "api:openrouter" : null) : findBin(spec.bin);
   if (!binPath) return null;
   return { spec, binPath };
 }

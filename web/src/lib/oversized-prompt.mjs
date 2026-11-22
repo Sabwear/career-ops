@@ -93,6 +93,9 @@ function realLaunch(binPath, args, fencing, platform) {
  */
 export function spillOversizedPrompt({ prompt, buildArgs, binPath, fencing, root, platform = process.platform }) {
   const args = buildArgs(prompt);
+  // OpenRouter sends prompts in an HTTP JSON body, never via OS process argv,
+  // and has no local file-reading tool to read a spilled prompt file.
+  if (fencing?.cliId === "openrouter") return { spilled: false, args };
   const launch = realLaunch(binPath, args, fencing, platform);
   if (!launchIsOversized(launch.command, launch.args, platform)) return { spilled: false, args };
 
