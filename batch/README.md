@@ -1,6 +1,6 @@
 # Batch Processing
 
-Process multiple job offers via headless workers. By default (`--mode full`) each worker runs the full evaluation pipeline (A-G report + PDF + tracker line) autonomously. With `--mode match` it runs a single-pass CV match instead: a condensed report and a tracker line, no PDF (the tracker PDF column gets ❌). Workers are `claude -p` by default; `--cli NAME` selects `opencode`, `gemini`, `qwen` or `grok` instead (`--model NAME` picks that CLI's model). Only `claude` workers run in parallel; the other CLIs run one offer at a time. The **Headless / Batch Mode** table in `AGENTS.md` is not the runner's `--cli` list: it includes CLIs the runner does not launch, and it has no Gemini row because Gemini CLI is now a legacy wrapper (see `docs/SUPPORTED_CLIS.md`).
+Process multiple job offers via headless workers. By default (`--mode full`) each worker runs the full evaluation pipeline (A-G report + PDF + tracker line) autonomously. With `--mode match` it runs a single-pass CV match instead: a condensed report and a tracker line, no PDF (the tracker PDF column gets ❌). Workers are `claude -p` by default; `--cli NAME` selects `opencode`, `gemini`, `qwen` or `grok` instead (`--model NAME` picks that CLI's model). Only `claude` workers run in parallel; the other CLIs run one offer at a time. The headless command table in `modes/_headless.md` is not the runner's `--cli` list: it includes CLIs the runner does not launch. Gemini CLI is now a legacy wrapper (see `docs/SUPPORTED_CLIS.md`).
 
 ## Quick Start
 
@@ -48,6 +48,7 @@ Process multiple job offers via headless workers. By default (`--mode full`) eac
 | `--mode NAME` | `full` | Evaluation mode: `full` (A-G report + PDF + tracker line) or `match` (condensed single-pass CV match: report + tracker line, no PDF; implies `--skip-pdf`) |
 | `--single-pass` | off | Alias for `--mode match` |
 | `--thin-action MODE` | `webfetch` | What to do when no usable JD text could be fetched (JS-rendered page, empty shell). `webfetch`: the worker tries WebFetch. `skip`: record the offer as skipped (`needs-playwright`), spawn no worker. `browser-extract`: render the page with `browser-extract.mjs` (headless Chromium, no model tokens) and give the text to the worker. Retryable outcomes are recorded as `failed` and picked up again by `--retry-failed` (each spends one of `--max-retries`): no HTTP response from the fetch (DNS, refused, timeout, TLS), and for `browser-extract` a missing Playwright, `empty_text` or `navigation_error`. Anything else is terminal `skipped` |
+| `--liveness-gate` | off | Before each worker, run `check-liveness.mjs` (no model tokens, `--no-record`, no headed fallback). A posting it reports expired is recorded as `skipped` (`posting closed (liveness): ...`), spawns no worker, and is listed under "Dead postings" in the run summary. Any other outcome (active, uncertain, network error, timeout, no browser) lets the worker run |
 | `--rate-limit-sleep N` | `300` | Maximum adaptive retry delay in seconds (0–2147483647); use `0` to pause the batch immediately |
 
 ### Adaptive rate-limit retries (Claude and Grok)
@@ -138,6 +139,6 @@ A PID-based lock file (`batch-runner.pid`) prevents concurrent batch runs. If a 
 
 ## Prerequisites
 
-- Your CLI in PATH (see **Headless / Batch Mode** table in `AGENTS.md`)
+- Your CLI in PATH (see the headless command table in `modes/_headless.md`)
 - Node.js >= 22.13, Playwright chromium installed (`npm run doctor` to verify)
 - `batch-input.tsv` with at least one offer
